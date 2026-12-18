@@ -56,3 +56,8 @@ class Material(m.Model):
 
 class Revoked(m.Model):
     sid = m.UUIDField(unique=True)
+
+
+class External(m.Model):
+    github_id = m.PositiveBigIntegerField(unique=True)
+    user = m.OneToOneField(User, on_delete=m.CASCADE)

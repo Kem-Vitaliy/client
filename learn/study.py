@@ -1,3 +1,4 @@
+from .guard import Strict
 from rest_framework.decorators import api_view
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
@@ -7,7 +8,7 @@ from drf_spectacular.utils import extend_schema
 from .models import Enrollment, Progress, Course, Lesson, Quiz
 
 
-class Answer(serializers.Serializer):
+class Answer(Strict, serializers.Serializer):
     answer = serializers.CharField(max_length=200)
 
 
