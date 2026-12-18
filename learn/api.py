@@ -1,3 +1,4 @@
+from .guard import Strict
 from rest_framework import serializers, viewsets, filters
 from rest_framework.views import exception_handler
 from .models import Course, Lesson
@@ -11,13 +12,13 @@ def problem(exc, context):
     return r
 
 
-class LessonData(serializers.ModelSerializer):
+class LessonData(Strict, serializers.ModelSerializer):
     class Meta:
         model = Lesson
         fields = ["id", "course", "title", "body"]
 
 
-class CourseData(serializers.ModelSerializer):
+class CourseData(Strict, serializers.ModelSerializer):
     lessons = LessonData(many=True, read_only=True)
 
     class Meta:
@@ -72,7 +73,7 @@ from drf_spectacular.utils import extend_schema
 from pathlib import Path
 
 
-class Upload(serializers.Serializer):
+class Upload(Strict, serializers.Serializer):
     file = serializers.FileField()
 
     def validate_file(self, value):

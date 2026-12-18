@@ -1,3 +1,4 @@
+from .guard import Strict
 import requests
 from django.core.cache import cache
 from concurrent.futures import ThreadPoolExecutor
@@ -9,7 +10,7 @@ from drf_spectacular.utils import extend_schema
 pool = ThreadPoolExecutor(max_workers=3)
 
 
-class Video(serializers.Serializer):
+class Video(Strict, serializers.Serializer):
     video = serializers.RegexField(r"^[a-zA-Z0-9_-]{11}$")
 
 

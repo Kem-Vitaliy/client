@@ -75,3 +75,13 @@ SIMPLE_JWT = {
 CLIENT = os.getenv("CLIENT_ORIGIN", "http://localhost:5173")
 MIDDLEWARE.insert(1, "learn.cors.Cors")
 SECURE_SSL_REDIRECT = SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = PROD
+GITHUB_ID = os.getenv("GITHUB_ID")
+GITHUB_SECRET = os.getenv("GITHUB_SECRET")
+CALLBACK = os.getenv("CALLBACK", "http://127.0.0.1:8000/oauth/callback/")
+DATA_UPLOAD_MAX_MEMORY_SIZE = 22 * 1024**2
+MIDDLEWARE.insert(2, "learn.guard.Size")
+REST_FRAMEWORK["DEFAULT_PARSER_CLASSES"] = [
+    "rest_framework.parsers.JSONParser",
+    "rest_framework.parsers.MultiPartParser",
+    "rest_framework.parsers.FormParser",
+]

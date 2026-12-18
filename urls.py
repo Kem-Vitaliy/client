@@ -35,3 +35,10 @@ urlpatterns += [
 from learn.study import enroll, quiz
 
 urlpatterns += [path("enroll/<int:pk>/", enroll), path("quiz/<int:pk>/", quiz)]
+from learn import oauth
+
+urlpatterns += [
+    path("oauth/start/", oauth.start),
+    path("oauth/callback/", oauth.callback),
+]
+handler500 = "learn.guard.failure"

@@ -181,3 +181,50 @@ class Platform(APITestCase):
             self.client.get(path, HTTP_ORIGIN="https://other.example"),
         )
         print("CORS allowed 204 | foreign origin excluded")
+
+    def test_security(self):
+        from unittest.mock import patch
+        import secrets
+        from urllib.parse import urlparse, parse_qs
+        from .models import External
+
+        r = self.client.post(
+            "/register/",
+            {
+                "username": "unsafe",
+                "password": secrets.token_urlsafe(18),
+                "role": "admin",
+            },
+            format="json",
+        )
+        self.assertEqual(r.status_code, 400)
+        self.assertFalse(User.objects.filter(username="unsafe").exists())
+        print("Mass assignment -> 400 | no account created")
+        self.assertEqual(
+            self.client.get("/health", CONTENT_LENGTH="24000000").status_code, 413
+        )
+        print("Oversized request -> 413")
+        with (
+            self.settings(GITHUB_ID="test", GITHUB_SECRET=secrets.token_hex(24)),
+            patch("learn.oauth.requests.post") as post,
+            patch("learn.oauth.requests.get") as get,
+        ):
+            post.return_value.json.return_value = {
+                "access_token": secrets.token_urlsafe()
+            }
+            get.return_value.json.return_value = {"id": 42}
+            r = self.client.get("/oauth/start/")
+            query = parse_qs(urlparse(r.url).query)
+            self.assertEqual(query["code_challenge_method"], ["S256"])
+            print("OAuth mock | GET /oauth/start/", r.status_code, "PKCE S256")
+            params = {"state": query["state"][0], "code": secrets.token_urlsafe()}
+            url = "/oauth/callback/"
+            r = self.client.get(url, params)
+            self.assertEqual(r.status_code, 200)
+            self.assertIn("refresh", r.json())
+            self.assertEqual(External.objects.get().user.role, "student")
+            self.assertEqual(self.client.get(url, params).status_code, 400)
+            print("Callback 200 | replay 400 | new role: student")
+            self.client.credentials(HTTP_AUTHORIZATION="Bearer " + r.json()["access"])
+            self.assertEqual(self.client.get("/courses/").status_code, 200)
+            print("Issued JWT -> GET /courses/ 200")

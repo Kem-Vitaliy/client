@@ -1,3 +1,4 @@
+from .guard import Strict
 from .authentication import check
 import uuid
 from rest_framework import serializers, generics
@@ -29,7 +30,7 @@ class Rotate(TokenRefreshSerializer):
         return super().validate(attrs)
 
 
-class Signup(serializers.ModelSerializer):
+class Signup(Strict, serializers.ModelSerializer):
     password = serializers.CharField(
         write_only=True, min_length=12, max_length=128, trim_whitespace=False
     )
@@ -47,7 +48,7 @@ class Register(generics.CreateAPIView):
     serializer_class = Signup
 
 
-class LogoutData(serializers.Serializer):
+class LogoutData(Strict, serializers.Serializer):
     refresh = serializers.CharField(write_only=True)
 
     def create(self, validated_data):
