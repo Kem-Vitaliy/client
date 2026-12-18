@@ -38,6 +38,11 @@ class Courses(Catalog):
     queryset = courses()
     serializer_class = CourseData
 
+    def get_queryset(self):
+        qs = super().get_queryset()
+        title = self.request.query_params.get("exact")
+        return qs.filter(title=title) if title else qs
+
 
 class Lessons(Catalog):
     """Уроки. Для створення передайте ідентифікатор курсу та назву."""
