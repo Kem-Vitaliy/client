@@ -47,3 +47,8 @@ class Quiz(m.Model):
     lesson = m.OneToOneField(Lesson, on_delete=m.CASCADE)
     question = m.TextField()
     answer = m.CharField(max_length=200)
+
+
+class Material(m.Model):
+    lesson = m.OneToOneField(Lesson, on_delete=m.CASCADE)
+    file = m.FileField(upload_to="lessons/%Y/%m")

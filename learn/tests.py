@@ -66,3 +66,26 @@ class Platform(APITestCase):
             "| prefetch + pagination SQL:",
             len(after),
         )
+
+    def test_files(self):
+        import tempfile
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        self.client.force_authenticate(self.teacher)
+        url = f"/lessons/{self.lesson.pk}/"
+        with tempfile.TemporaryDirectory() as d, self.settings(MEDIA_ROOT=d):
+            for data, expected in [(b"fake", 400), (b"%PDF-1.7 sample", 201)]:
+                r = self.client.post(
+                    url + "upload/",
+                    {"file": SimpleUploadedFile("lesson.pdf", data, "application/pdf")},
+                )
+                print("POST", url + "upload/", r.status_code)
+                self.assertEqual(r.status_code, expected)
+            r = self.client.get(url + "download/")
+            self.assertEqual(b"".join(r.streaming_content), data)
+            r.close()
+            print("GET download 200 | bytes match")
+        for url in ["/docs/", "/schema/"]:
+            r = self.client.get(url)
+            self.assertEqual(r.status_code, 200)
+            print("GET", url, r.status_code, len(r.content), "bytes")

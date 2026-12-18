@@ -44,3 +44,64 @@ class Lessons(Catalog):
 
     queryset = lessons()
     serializer_class = LessonData
+
+
+from .models import Material
+from django.http import FileResponse
+from django.shortcuts import get_object_or_404
+from rest_framework.parsers import MultiPartParser
+from rest_framework.response import Response
+from rest_framework.decorators import action
+from drf_spectacular.utils import extend_schema
+from pathlib import Path
+
+
+class Upload(serializers.Serializer):
+    file = serializers.FileField()
+
+    def validate_file(self, value):
+        header = value.read(12)
+        value.seek(0)
+        ext = Path(value.name).suffix.lower()
+        if value.size > 20 * 1024**2 or not (
+            (
+                ext == ".pdf"
+                and value.content_type == "application/pdf"
+                and header.startswith(b"%PDF-")
+            )
+            or (
+                ext == ".mp4"
+                and value.content_type == "video/mp4"
+                and header[4:8] == b"ftyp"
+            )
+        ):
+            raise serializers.ValidationError("Потрібен PDF або MP4 до 20 МіБ.")
+        return value
+
+
+class Materials(Lessons):
+    """Уроки курсу та завантаження файлів PDF / MP4."""
+
+    @extend_schema(
+        request=Upload,
+        responses={201: None},
+        description="Додати або замінити матеріал уроку",
+    )
+    @action(detail=True, methods=["post"], parser_classes=[MultiPartParser])
+    def upload(self, request, pk=None):
+        lesson = self.get_object()
+        data = Upload(data=request.data)
+        data.is_valid(raise_exception=True)
+        Material.objects.update_or_create(lesson=lesson, defaults=data.validated_data)
+        return Response(status=201)
+
+    @extend_schema(
+        responses={(200, "application/octet-stream"): bytes},
+        description="Отримати файл як вкладення",
+    )
+    @action(detail=True)
+    def download(self, request, pk=None):
+        return FileResponse(
+            get_object_or_404(Material, lesson=self.get_object()).file.open("rb"),
+            as_attachment=True,
+        )
