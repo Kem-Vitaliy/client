@@ -32,3 +32,6 @@ urlpatterns += [
     path("refresh/", TokenRefreshView.as_view()),
     path("logout/", Logout.as_view()),
 ]
+from learn.study import enroll, quiz
+
+urlpatterns += [path("enroll/<int:pk>/", enroll), path("quiz/<int:pk>/", quiz)]

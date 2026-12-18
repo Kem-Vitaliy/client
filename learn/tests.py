@@ -145,3 +145,39 @@ class Platform(APITestCase):
         print("GET /courses/ after logout 401")
         self.client.credentials()
         send("/refresh/", {"refresh": current["refresh"]}, 401)
+
+    def test_roles(self):
+        from .models import Progress, Quiz
+        from django.conf import settings
+
+        path = f"/courses/{self.course.pk}/"
+        self.assertEqual(self.client.get(path).status_code, 401)
+        print("Anonymous GET 401")
+        for role, code in [("student", 403), ("teacher", 403), ("admin", 200)]:
+            u = User.objects.create(username=role, role=role)
+            self.client.force_authenticate(u)
+            r = self.client.patch(path, {"title": "New"})
+            print(role, "PATCH non-owned course", r.status_code)
+            self.assertEqual(r.status_code, code)
+        self.client.force_authenticate(self.teacher)
+        self.assertEqual(self.client.patch(path, {"title": "Course"}).status_code, 200)
+        print("Owner PATCH 200")
+        self.client.force_authenticate(User.objects.get(username="student"))
+        Quiz.objects.create(lesson=self.lesson, question="2+2?", answer="4")
+        url = f"/quiz/{self.lesson.pk}/"
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertEqual(
+            self.client.post(f"/enroll/{self.course.pk}/").status_code, 200
+        )
+        self.assertFalse(self.client.post(url, {"answer": "3"}).data["correct"])
+        self.assertTrue(self.client.post(url, {"answer": "4"}).data["correct"])
+        self.assertEqual(Progress.objects.count(), 1)
+        print("Enrollment -> quiz -> progress: 1")
+        self.assertEqual(
+            self.client.options(path, HTTP_ORIGIN=settings.CLIENT).status_code, 204
+        )
+        self.assertNotIn(
+            "Access-Control-Allow-Origin",
+            self.client.get(path, HTTP_ORIGIN="https://other.example"),
+        )
+        print("CORS allowed 204 | foreign origin excluded")
