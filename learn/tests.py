@@ -12,3 +12,57 @@ class Platform(APITestCase):
         r = self.client.get("/health")
         self.assertEqual(r.json(), {"status": "ok", "courses": 1})
         print("GET /health", r.status_code, r.json())
+
+    def test_crud(self):
+        self.client.force_authenticate(self.teacher)
+        for resource, data, model in [
+            ("courses", {"teacher": self.teacher.pk}, Course),
+            ("lessons", {"course": self.course.pk}, Lesson),
+        ]:
+            url = "/" + resource + "/"
+            r = self.client.post(url, dict(title="Web", **data))
+            print("POST", url, r.status_code)
+            self.assertEqual(r.status_code, 201)
+            pk = r.data["id"]
+            obj = url + str(pk) + "/"
+            self.assertEqual(self.client.get(obj).data["title"], "Web")
+            self.assertEqual(
+                self.client.put(obj, dict(title="REST", **data)).status_code, 200
+            )
+            self.assertEqual(self.client.patch(obj, {"title": "HTTP"}).status_code, 200)
+            self.assertEqual(model.objects.get(pk=pk).title, "HTTP")
+            self.assertEqual(
+                self.client.get(url + "?search=HTTP&ordering=-id&limit=1").data[
+                    "count"
+                ],
+                1,
+            )
+            self.assertEqual(self.client.delete(obj).status_code, 204)
+            self.assertFalse(model.objects.filter(pk=pk).exists())
+            print("GET 200 | PUT 200 | PATCH 200 | DELETE 204")
+            self.assertEqual(self.client.get(obj).status_code, 404)
+            bad = self.client.post(url, {"title": " "})
+            self.assertEqual(bad.data["status"], 400)
+            print("POST invalid", bad.status_code, bad.data["title"])
+
+    def test_queries(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        self.client.force_authenticate(self.teacher)
+        Course.objects.bulk_create(
+            [Course(teacher=self.teacher, title=str(i)) for i in range(8)]
+        )
+        with CaptureQueriesContext(connection) as before:
+            for c in Course.objects.all():
+                list(c.lessons.all())
+        with CaptureQueriesContext(connection) as after:
+            result = self.client.get("/courses/")
+        self.assertEqual(result.data["results"][0]["lessons"][0]["title"], "Intro")
+        self.assertEqual(len(after), 3)
+        print(
+            "9 courses | lazy SQL:",
+            len(before),
+            "| prefetch + pagination SQL:",
+            len(after),
+        )
