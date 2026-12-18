@@ -68,3 +68,9 @@ OpenAPI: /schema/, Swagger UI: /docs/. POST /lessons/{id}/upload/ приймає
 POST /preview/ з полем video (11 символів ID YouTube) повертає 202. Повторний POST читає назву з кешу. Змінні: APP_ENV=dev або prod, HOSTS через кому, DB_PATH, STORAGE. Команда python manage.py benchmark порівнює плани точного пошуку /courses/?exact=Python на 30 000 рядків.
 
 ThreadPoolExecutor виконує oEmbed поза потоком запиту. Тайм-аути 2/4 с, кеш успіху 600 с, помилки 20 с. Кеш локальний для процесу. Індекс title прискорює рівність, але не пошук підрядка. Навички: EXPLAIN QUERY PLAN, ізоляція мережевих збоїв, аналіз часу.
+
+## 5. JWT і керування сесіями
+
+POST /register/ і /login/ приймають username та password (від 12 символів). Передайте Authorization: Bearer <access>. POST /refresh/ приймає refresh та повертає нову пару. POST /logout/ потребує access і останній refresh.
+
+Django хешує паролі PBKDF2 з сіллю. Access діє 5 хв, refresh — добу. Ротація додає старий refresh до чорного списку. При виході відкликається sid, тож раніше видані access також перестають працювати. Ціна — запит до БД. Навички: ротація, відкликання та негативні тести JWT.

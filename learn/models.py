@@ -52,3 +52,7 @@ class Quiz(m.Model):
 class Material(m.Model):
     lesson = m.OneToOneField(Lesson, on_delete=m.CASCADE)
     file = m.FileField(upload_to="lessons/%Y/%m")
+
+
+class Revoked(m.Model):
+    sid = m.UUIDField(unique=True)

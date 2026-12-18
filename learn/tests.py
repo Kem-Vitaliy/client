@@ -118,3 +118,30 @@ class Platform(APITestCase):
             fetch(key)
             self.assertEqual(cache.get(key)["state"], "unavailable")
             print("timeout mock -> unavailable")
+
+    def test_session(self):
+        import secrets
+
+        data = {"username": "newstudent", "password": secrets.token_urlsafe(24)}
+
+        def send(path, payload, code):
+            r = self.client.post(path, payload, format="json")
+            print("POST", path, r.status_code)
+            self.assertEqual(r.status_code, code)
+            return r.data
+
+        send("/register/", data, 201)
+        user = User.objects.get(username=data["username"])
+        self.assertNotEqual(user.password, data["password"])
+        self.assertTrue(user.check_password(data["password"]))
+        print("Password hash:", user.password.split("$")[0])
+        tokens = send("/login/", data, 200)
+        current = send("/refresh/", {"refresh": tokens["refresh"]}, 200)
+        send("/refresh/", {"refresh": tokens["refresh"]}, 401)
+        self.client.credentials(HTTP_AUTHORIZATION="Bearer " + current["access"])
+        self.assertEqual(self.client.get("/courses/").status_code, 200)
+        send("/logout/", {"refresh": current["refresh"]}, 201)
+        self.assertEqual(self.client.get("/courses/").status_code, 401)
+        print("GET /courses/ after logout 401")
+        self.client.credentials()
+        send("/refresh/", {"refresh": current["refresh"]}, 401)

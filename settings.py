@@ -48,7 +48,7 @@ INSTALLED_APPS += ["drf_spectacular", "drf_spectacular_sidecar"]
 MEDIA_ROOT = BASE_DIR / "media"
 REST_FRAMEWORK["DEFAULT_SCHEMA_CLASS"] = "drf_spectacular.openapi.AutoSchema"
 SPECTACULAR_SETTINGS = {
-    "TITLE": "Lector · Онлайн-навчання",
+    "TITLE": "Lector В· РћРЅР»Р°Р№РЅ-РЅР°РІС‡Р°РЅРЅСЏ",
     "VERSION": "1.0",
     "SWAGGER_UI_DIST": "SIDECAR",
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
@@ -58,3 +58,17 @@ PROD = os.getenv("APP_ENV", "dev") == "prod"
 ALLOWED_HOSTS = os.getenv("HOSTS", "localhost,127.0.0.1").split(",")
 DATABASES["default"]["NAME"] = os.getenv("DB_PATH", str(BASE_DIR / "db.sqlite3"))
 MEDIA_ROOT = Path(os.getenv("STORAGE", str(MEDIA_ROOT)))
+from datetime import timedelta
+
+INSTALLED_APPS.append("rest_framework_simplejwt.token_blacklist")
+REST_FRAMEWORK.update(
+    DEFAULT_AUTHENTICATION_CLASSES=["learn.authentication.SessionJWT"],
+    DEFAULT_PERMISSION_CLASSES=["rest_framework.permissions.IsAuthenticated"],
+)
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=5),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    "TOKEN_REFRESH_SERIALIZER": "learn.identity.Rotate",
+}

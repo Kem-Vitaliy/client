@@ -23,3 +23,12 @@ urlpatterns += [
 from learn.media import Preview
 
 urlpatterns.append(path("preview/", Preview.as_view()))
+from learn.identity import Login, Logout, Register
+from rest_framework_simplejwt.views import TokenRefreshView
+
+urlpatterns += [
+    path("register/", Register.as_view()),
+    path("login/", Login.as_view()),
+    path("refresh/", TokenRefreshView.as_view()),
+    path("logout/", Logout.as_view()),
+]
