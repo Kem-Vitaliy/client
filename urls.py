@@ -8,9 +8,15 @@ urlpatterns = [
     path("admin/", admin.site.urls),
 ]
 from rest_framework.routers import DefaultRouter
-from learn.api import Courses, Lessons
+from learn.api import Courses, Materials
 
 router = DefaultRouter()
 router.register("courses", Courses)
-router.register("lessons", Lessons)
+router.register("lessons", Materials)
 urlpatterns += router.urls
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+
+urlpatterns += [
+    path("schema/", SpectacularAPIView.as_view(), name="schema"),
+    path("docs/", SpectacularSwaggerView.as_view(url_name="schema")),
+]

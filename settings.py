@@ -44,3 +44,13 @@ REST_FRAMEWORK.update(
     PAGE_SIZE=10,
     EXCEPTION_HANDLER="learn.api.problem",
 )
+INSTALLED_APPS += ["drf_spectacular", "drf_spectacular_sidecar"]
+MEDIA_ROOT = BASE_DIR / "media"
+REST_FRAMEWORK["DEFAULT_SCHEMA_CLASS"] = "drf_spectacular.openapi.AutoSchema"
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Lector · Онлайн-навчання",
+    "VERSION": "1.0",
+    "SWAGGER_UI_DIST": "SIDECAR",
+    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+}
+STATIC_ROOT = BASE_DIR / "staticfiles"

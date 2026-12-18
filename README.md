@@ -55,3 +55,10 @@ ORM ізольовано в репозиторії, сервіс формує р
 Ресурси /courses/ і /lessons/ підтримують GET, POST та GET, PUT, PATCH, DELETE за /{id}/. Приклад: /courses/?search=Python&ordering=-title&limit=5&offset=0. Поля курсу: title, teacher. Урок: title, course, body.
 
 Ліниве читання уроків створювало запит для кожного курсу. prefetch_related вибирає уроки одним запитом для всієї сторінки. Тест зіставляє SQL для дев’яти курсів. Навички: профілювання ORM, перевірка стану після CRUD і помилок 400/404.
+Для локальної роздачі статичних файлів Swagger і admin: python manage.py runserver --insecure. Для продакшену використовуйте collectstatic і вебсервер.
+
+## 3. Документація, тести та матеріали
+
+OpenAPI: /schema/, Swagger UI: /docs/. POST /lessons/{id}/upload/ приймає multipart із полем file, GET /lessons/{id}/download/ повертає вкладення. Сутність Material пов’язана з Lesson як 1:1.
+
+Перевіряються розмір до 20 МіБ, розширення, MIME та сигнатура. Це фільтр формату, без антивірусної перевірки. Навички: опис OpenAPI, інтеграційні тести з тимчасовим сховищем та побайтове порівняння результату.
