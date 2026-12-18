@@ -54,3 +54,7 @@ SPECTACULAR_SETTINGS = {
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
 }
 STATIC_ROOT = BASE_DIR / "staticfiles"
+PROD = os.getenv("APP_ENV", "dev") == "prod"
+ALLOWED_HOSTS = os.getenv("HOSTS", "localhost,127.0.0.1").split(",")
+DATABASES["default"]["NAME"] = os.getenv("DB_PATH", str(BASE_DIR / "db.sqlite3"))
+MEDIA_ROOT = Path(os.getenv("STORAGE", str(MEDIA_ROOT)))

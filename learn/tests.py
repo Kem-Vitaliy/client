@@ -89,3 +89,32 @@ class Platform(APITestCase):
             r = self.client.get(url)
             self.assertEqual(r.status_code, 200)
             print("GET", url, r.status_code, len(r.content), "bytes")
+
+    def test_preview(self):
+        from unittest.mock import patch
+        from django.core.cache import cache
+        from .media import fetch
+        import requests
+
+        cache.clear()
+        self.client.force_authenticate(self.teacher)
+        key = "abcdefghijk"
+        with (
+            patch("learn.media.pool.submit") as job,
+            patch("learn.media.requests.get") as get,
+        ):
+            r = self.client.post("/preview/", {"video": key})
+            self.assertEqual(r.status_code, 202)
+            job.assert_called_once_with(fetch, key)
+            print("POST /preview/ 202 | pending | mocked worker")
+            get.return_value.json.return_value = {"title": "Python"}
+            fetch(key)
+            self.assertEqual(
+                self.client.post("/preview/", {"video": key}).data["title"], "Python"
+            )
+            self.assertEqual(job.call_count, 1)
+            print("oEmbed mock | cache hit | jobs:", job.call_count)
+            get.side_effect = requests.Timeout()
+            fetch(key)
+            self.assertEqual(cache.get(key)["state"], "unavailable")
+            print("timeout mock -> unavailable")

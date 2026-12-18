@@ -12,7 +12,7 @@ class User(AbstractUser):
 
 class Course(m.Model):
     teacher = m.ForeignKey(User, on_delete=m.PROTECT)
-    title = m.CharField(max_length=120)
+    title = m.CharField(max_length=120, db_index=True)
 
     def __str__(self):
         return self.title
