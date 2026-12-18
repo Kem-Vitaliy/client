@@ -1,6 +1,6 @@
 import base64, secrets, hashlib, requests
 from urllib.parse import urlencode
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 from django.http import JsonResponse
 from django.conf import settings as cfg
 from django.db import transaction
@@ -19,6 +19,7 @@ def start(request):
     verifier = secrets.token_urlsafe(48)
     request.session.cycle_key()
     request.session["oauth"] = [state, verifier]
+    request.session["oauth_web"] = request.GET.get("web") == "1"
     request.session.set_expiry(600)
     challenge = (
         base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest())
@@ -43,6 +44,7 @@ def start(request):
 @require_GET
 def callback(request):
     state, verifier = request.session.pop("oauth", ["", ""])
+    web = request.session.pop("oauth_web", False)
     code = request.GET.get("code", "")
     if (
         not state
@@ -90,4 +92,7 @@ def callback(request):
         if not identity.user.is_active:
             return JsonResponse({"status": 403}, status=403)
         refresh = Pair.get_token(identity.user)
-    return JsonResponse({"access": str(refresh.access_token), "refresh": str(refresh)})
+    tokens = {"access": str(refresh.access_token), "refresh": str(refresh)}
+    if web:
+        return render(request, "learn/oauth.html", {"tokens": tokens})
+    return JsonResponse(tokens)
