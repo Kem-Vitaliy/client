@@ -72,3 +72,6 @@ SIMPLE_JWT = {
     "BLACKLIST_AFTER_ROTATION": True,
     "TOKEN_REFRESH_SERIALIZER": "learn.identity.Rotate",
 }
+CLIENT = os.getenv("CLIENT_ORIGIN", "http://localhost:5173")
+MIDDLEWARE.insert(1, "learn.cors.Cors")
+SECURE_SSL_REDIRECT = SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = PROD

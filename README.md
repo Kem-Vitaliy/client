@@ -74,3 +74,9 @@ ThreadPoolExecutor виконує oEmbed поза потоком запиту. �
 POST /register/ і /login/ приймають username та password (від 12 символів). Передайте Authorization: Bearer <access>. POST /refresh/ приймає refresh та повертає нову пару. POST /logout/ потребує access і останній refresh.
 
 Django хешує паролі PBKDF2 з сіллю. Access діє 5 хв, refresh — добу. Ротація додає старий refresh до чорного списку. При виході відкликається sid, тож раніше видані access також перестають працювати. Ціна — запит до БД. Навички: ротація, відкликання та негативні тести JWT.
+
+## 6. Ролі та доступ до навчання
+
+Роль student отримує кожен новий користувач. В /admin/ суперкористувач задає teacher або admin та створює Quiz. Каталог і матеріали читають авторизовані користувачі. Викладач змінює власні курси, адміністратор — усі. POST /enroll/{course_id}/, GET та POST /quiz/{lesson_id}/ з answer фіксують прогрес.
+
+401 означає відсутність чинної автентифікації, 403 — брак прав. JWT передається явно в Authorization, браузер не додає його автоматично, тому для API CSRF-токен не потрібен. Для admin з cookies CSRF активний. CLIENT_ORIGIN задає один дозволений origin. APP_ENV=prod вмикає HTTPS redirect і Secure cookies, потрібен TLS. Навички: об’єктні дозволи, RBAC, CORS.

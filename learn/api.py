@@ -25,7 +25,18 @@ class CourseData(serializers.ModelSerializer):
         fields = ["id", "title", "teacher", "lessons"]
 
 
+from .roles import Ownership, save_owned
+
+
 class Catalog(viewsets.ModelViewSet):
+    permission_classes = [Ownership]
+
+    def perform_create(self, serializer):
+        save_owned(self, serializer)
+
+    def perform_update(self, serializer):
+        save_owned(self, serializer)
+
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ["title"]
     ordering_fields = ["id", "title"]
