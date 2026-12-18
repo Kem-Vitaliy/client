@@ -42,3 +42,11 @@ urlpatterns += [
     path("oauth/callback/", oauth.callback),
 ]
 handler500 = "learn.guard.failure"
+from learn import web
+
+urlpatterns.insert(0, path("", web.home, name="home"))
+urlpatterns += [
+    path("me/", web.me),
+    path("people/", web.people),
+    path("manage-quiz/<int:pk>/", web.edit_quiz),
+]

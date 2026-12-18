@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><title>Lector</title></head><body>
+<p>Вхід виконано. Відкриваємо Lector…</p>
+{{ tokens|json_script:"oauth-tokens" }}
+<script>sessionStorage.setItem("lectorTokens",document.getElementById("oauth-tokens").textContent);location.replace("/");</script>
+</body></html>

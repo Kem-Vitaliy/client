@@ -1,0 +1,18 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lector — платформа навчання</title>
+<link rel="stylesheet" href="{% static 'learn/site.css' %}">
+<script src="{% static 'learn/site.js' %}" defer></script>
+</head>
+<body data-oauth="{{ oauth_enabled|yesno:'true,false' }}">
+<header class="top"><a class="brand" href="/"><span class="logo">L</span> lector<span class="dot">.</span></a><div id="topnav"><button id="topLogin" class="outline">Увійти</button></div></header>
+<div class="layout">
+<aside class="sidebar"><div class="side-label">ПЛАТФОРМА</div><nav id="nav"></nav><div class="side-bottom"><span class="status-dot"></span> <span id="health">З'єднання з сервером</span><p>LECTOR / НАВЧАЛЬНИЙ ПРОСТІР</p></div></aside>
+<main id="main" tabindex="-1"></main>
+</div>
+<dialog id="modal"><form id="modalForm"><div class="modal-top"><h2 id="modalTitle"></h2><button type="button" id="closeModal" class="icon" aria-label="Закрити">×</button></div><div id="fields"></div><p id="formError" role="alert" class="error"></p><button class="primary" id="submitModal" type="submit">Зберегти</button></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body></html>
